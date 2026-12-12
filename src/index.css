@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #f6f8fa;
+    --bg-sidebar: #ffffff;
+    --bg-card: #ffffff;
+    --bg-elevated: #f1f4f8;
+    --bg-hover: #eef2f6;
+    --border-subtle: #e2e7ee;
+    --border-strong: #cbd3df;
+    --accent-primary: #059669;
+    --accent-secondary: #10b981;
+    --accent-soft: rgba(5, 150, 105, 0.1);
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --positive: #059669;
+    --positive-soft: rgba(5, 150, 105, 0.12);
+    --negative: #dc2626;
+    --negative-soft: rgba(220, 38, 38, 0.1);
+    --warning: #d97706;
+    --warning-soft: rgba(217, 119, 6, 0.12);
+    --info: #0284c7;
+    --info-soft: rgba(2, 132, 199, 0.12);
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-modal: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+  }
+
+  .dark {
+    --bg-main: #0b0d10;
+    --bg-sidebar: #101216;
+    --bg-card: #15181d;
+    --bg-elevated: #1b1f26;
+    --bg-hover: #20252d;
+    --border-subtle: #282d35;
+    --border-strong: #373e49;
+    --accent-primary: #10b981;
+    --accent-secondary: #34d399;
+    --accent-soft: rgba(16, 185, 129, 0.13);
+    --text-primary: #f4f6f8;
+    --text-secondary: #a1aab8;
+    --text-muted: #768090;
+    --positive: #10b981;
+    --positive-soft: rgba(16, 185, 129, 0.14);
+    --negative: #f87171;
+    --negative-soft: rgba(248, 113, 113, 0.13);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.14);
+    --info: #38bdf8;
+    --info-soft: rgba(56, 189, 248, 0.14);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.2);
+    --shadow-modal: 0 24px 56px -12px rgba(0, 0, 0, 0.72);
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print layout for clean white Invoices and Financial Reports */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 12px !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-surface,
+  .invoice-print-document {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  /* When invoice print modal is open, hide background shell cleanly */
+  body.printing-invoice #root > div {
+    display: none !important;
+  }
+}
