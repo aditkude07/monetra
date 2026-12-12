@@ -40,7 +40,7 @@ Small businesses and independent studios frequently track finances across discon
 - **Visualization & UI:** Recharts 2.15, Lucide React, Motion 12, Sonner
 - **Validation & Forms:** Zod 4 (`^4.6.7`), React Hook Form 7, `@hookform/resolvers` (`^5.9.2`)
 - **Persistence & Cloud:** `idb` (IndexedDB Local Demo Mode), `@supabase/supabase-js`, Supabase Edge Functions (Deno)
-- **Testing & CI:** Vitest 3, ESLint 9, GitHub Actions
+- **Testing & CI:** Vitest 5 (`^5.1.2`), ESLint 9, GitHub Actions
 
 ---
 
@@ -123,6 +123,6 @@ npm.cmd run build
 ---
 
 ## Known Limitations & Future Improvements
-- **Dependency Audit Status:** `npm audit --omit=dev` reports **0 vulnerabilities** (`GHSA-mrhx-c7xc-m3w5` remediated by upgrading to `zod@4.6.7`).
+- **Dependency Audit Status:** Both `npm audit` (full dev + prod tree) and `npm audit --omit=dev` report **0 vulnerabilities** (`GHSA-mrhx-c7xc-m3w5` remediated via `zod@4.6.7`; `vitest` dev advisories remediated via `vitest@5.1.2`).
 - **Cloud Verification:** Supabase multi-user RLS isolation, atomic RPC execution, and live Gemini responses require provisioning personal Supabase and Google AI Studio credentials.
 - **Future Roadmap:** Automated bank-feed import (CSV/OFX reconciliation), multi-user team roles, and scheduled email digests.
