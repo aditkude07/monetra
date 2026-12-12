@@ -9,7 +9,8 @@ import {
   validateInvoicePayment,
 } from '../calculations';
 import { createMonetraStudioSeed, DEMO_REFERENCE_DATE } from '@/lib/seed/monetraStudioSeed';
-import { askFinancialAssistant, type SanitizedFinancialContext } from '@/lib/ai/geminiClient';
+import { askFinancialAssistant, aiResponseSchema, type SanitizedFinancialContext } from '@/lib/ai/geminiClient';
+import { invoiceSchema, transactionSchema } from '@/lib/validation/schemas';
 import type { Invoice } from '@/types/finance';
 
 describe('cross-view financial consistency, safe-integer bounds & lifecycle integrity', () => {
@@ -154,5 +155,62 @@ describe('cross-view financial consistency, safe-integer bounds & lifecycle inte
     expect(result.answer).toContain('Monetra Studio');
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+
+  it('enforces Zod v4 schema validation and bounded collection limits against oversized payloads', () => {
+    const validTx = transactionSchema.safeParse({
+      type: 'income',
+      date: '2026-12-12',
+      description: 'Consulting Retainer',
+      categoryId: 'cat-inc-retainer',
+      accountId: 'acc-hdfc',
+      currency: 'INR',
+      amount: '50000',
+      status: 'cleared',
+    });
+    expect(validTx.success).toBe(true);
+
+    // Transfer to same account rejected
+    const badTransfer = transactionSchema.safeParse({
+      type: 'transfer',
+      date: '2026-12-12',
+      description: 'Self transfer',
+      accountId: 'acc-hdfc',
+      toAccountId: 'acc-hdfc',
+      currency: 'INR',
+      amount: 1000,
+      status: 'cleared',
+    });
+    expect(badTransfer.success).toBe(false);
+
+    // Oversized invoice lineItems (> 100) rejected
+    const oversizedItems = Array.from({ length: 101 }, (_, i) => ({
+      id: `li-${i}`,
+      description: 'Line item',
+      quantity: 1,
+      unitPrice: 100,
+    }));
+    const oversizedInvoice = invoiceSchema.safeParse({
+      invoiceNumber: 'INV-BIG-1',
+      customerId: 'cust-1',
+      issueDate: '2026-12-01',
+      dueDate: '2026-12-15',
+      currency: 'INR',
+      discount: 0,
+      taxRatePercent: 18,
+      isDraft: false,
+      lineItems: oversizedItems,
+    });
+    expect(oversizedInvoice.success).toBe(false);
+
+    // Oversized AI supportingMetrics (> 20) rejected
+    const oversizedAi = aiResponseSchema.safeParse({
+      source: 'deterministic-local',
+      answer: 'Summary',
+      supportingMetrics: Array.from({ length: 21 }, (_, i) => `Metric ${i}`),
+      referencedSections: [],
+      limitations: 'Local mode',
+    });
+    expect(oversizedAi.success).toBe(false);
   });
 });

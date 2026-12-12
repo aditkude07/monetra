@@ -4,17 +4,17 @@ import { getSupabaseClient } from '@/lib/supabase';
 import { formatCurrency } from '@/lib/finance/money';
 
 export const aiSectionLinkSchema = z.object({
-  label: z.string(),
-  route: z.string().startsWith('/'),
+  label: z.string().max(80),
+  route: z.string().startsWith('/').max(120),
 });
 
 export const aiResponseSchema = z.object({
   source: z.enum(['gemini-api', 'deterministic-local']),
-  model: z.string().optional(),
-  answer: z.string().min(1),
-  supportingMetrics: z.array(z.string()).default([]),
-  referencedSections: z.array(aiSectionLinkSchema).default([]),
-  limitations: z.string(),
+  model: z.string().max(80).optional(),
+  answer: z.string().min(1).max(4000),
+  supportingMetrics: z.array(z.string().max(240)).max(20).default([]),
+  referencedSections: z.array(aiSectionLinkSchema).max(12).default([]),
+  limitations: z.string().max(600),
 });
 
 export type AIValidatedResponse = z.infer<typeof aiResponseSchema>;

@@ -11,7 +11,8 @@ import { fromMinorUnits } from '@/lib/finance/money';
 import type { CurrencyCode, Transaction, TransactionType } from '@/types/finance';
 import { z } from 'zod';
 
-type FormValues = z.infer<typeof transactionSchema>;
+type FormInput = z.input<typeof transactionSchema>;
+type FormOutput = z.output<typeof transactionSchema>;
 
 interface TransactionModalProps {
   open: boolean;
@@ -41,7 +42,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     reset,
     setValue,
     formState: { errors },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       type: defaultType,
@@ -120,7 +121,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     }
   }, [watchedType, watchedCategoryId, categoriesForType, setValue]);
 
-  const onSubmit = (values: FormValues) => {
+  const onSubmit = (values: FormOutput) => {
     const payload = {
       type: values.type,
       date: values.date,

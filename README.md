@@ -38,7 +38,7 @@ Small businesses and independent studios frequently track finances across discon
 
 - **Frontend:** React 19, TypeScript 5.8, Vite 6, React Router 7, Tailwind CSS 4
 - **Visualization & UI:** Recharts 2.15, Lucide React, Motion 12, Sonner
-- **Validation & Forms:** Zod 3, React Hook Form 7, `@hookform/resolvers`
+- **Validation & Forms:** Zod 4 (`^4.6.7`), React Hook Form 7, `@hookform/resolvers` (`^5.9.2`)
 - **Persistence & Cloud:** `idb` (IndexedDB Local Demo Mode), `@supabase/supabase-js`, Supabase Edge Functions (Deno)
 - **Testing & CI:** Vitest 3, ESLint 9, GitHub Actions
 
@@ -79,6 +79,7 @@ flowchart LR
 - **Schema (`supabase/migrations/0001_initial_schema.sql`):** Normalized tables (`workspaces`, `accounts`, `categories`, `customers`, `invoices`, `invoice_line_items`, `transactions`, `invoice_payments`, `subscriptions`, `budgets`, `financial_goals`, `exchange_rates`) using `BIGINT` minor units and `NUMERIC(18,6)` exchange rates, protected by `auth.uid()` Row-Level Security policies.
 - **Atomic RPCs (`supabase/migrations/0002_atomic_financial_ops.sql`):** `record_invoice_payment` and `record_account_transfer` lock rows with `FOR UPDATE`, verify workspace ownership at the database boundary, prevent duplicate references and overpayments, and commit/roll back atomically.
 - **CSV Injection Protection (`sanitizeCsvCell`):** Prefixes cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` (excluding negative numbers like `-1250.00`) with `'` before RFC-4180 quoting.
+- **Bounded Schema Validation (`Zod >= 4.6.7`):** Remediates `GHSA-mrhx-c7xc-m3w5` and enforces explicit maximum array/string/numeric bounds across invoice line items (`max 100`), AI response collections (`max 20`), and form inputs (`src/lib/validation/schemas.ts`, `src/lib/ai/geminiClient.ts`).
 
 ---
 
@@ -122,6 +123,6 @@ npm.cmd run build
 ---
 
 ## Known Limitations & Future Improvements
-- **Dependency Advisory:** `npm audit --omit=dev` reports 1 high-severity advisory on `zod <4.6.6` (`GHSA-mrhx-c7xc-m3w5`); upgrading requires a breaking major jump to Zod v4 (`zod@4.6.7`).
+- **Dependency Audit Status:** `npm audit --omit=dev` reports **0 vulnerabilities** (`GHSA-mrhx-c7xc-m3w5` remediated by upgrading to `zod@4.6.7`).
 - **Cloud Verification:** Supabase multi-user RLS isolation, atomic RPC execution, and live Gemini responses require provisioning personal Supabase and Google AI Studio credentials.
-- **Future Roadmap:** Automated bank-feed import (CSV/OFX reconciliation), multi-user team roles, scheduled email digests, and Zod v4 migration.
+- **Future Roadmap:** Automated bank-feed import (CSV/OFX reconciliation), multi-user team roles, and scheduled email digests.
